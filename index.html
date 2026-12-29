@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebQuest Financiera: Interés Compuesto vs. Inflación</title>
+  
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono para fórmulas y cifras -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Estilos personalizados suaves para sliders y transiciones */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 0.45rem;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #4f46e5;
+      height: 1.15rem;
+      width: 1.15rem;
+      border-radius: 9999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(79, 70, 229, 0.4);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background-color: #4338ca;
+    }
+
+    /* Slider específico para inflación (tono coral/ámbar) */
+    input[type="range"].slider-inflation::-webkit-slider-thumb {
+      background-color: #e11d48;
+      box-shadow: 0 2px 5px rgba(225, 29, 72, 0.4);
+    }
+
+    /* Slider específico para rendimiento (tono esmeralda) */
+    input[type="range"].slider-growth::-webkit-slider-thumb {
+      background-color: #059669;
+      box-shadow: 0 2px 5px rgba(5, 150, 105, 0.4);
+    }
+
+    /* Contenedor responsivo seguro para Chart.js */
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      height: 310px;
+    }
+
+    @media (min-width: 768px) {
+      .chart-wrapper {
+        height: 350px;
+      }
+    }
+
+    /* Scrollbar limpio para la tabla proyectada */
+    .table-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Encabezado Institucional / WebQuest -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg border-b border-indigo-800/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-indigo-500 flex items-center justify-center shrink-0 shadow-md">
+            <!-- Icono SVG de crecimiento financiero -->
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+                WebQuest • Bachillerato (15–18 años)
+              </span>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                Matemática Financiera Aplicada
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">
+              Educación Financiera: <span class="text-emerald-400">Interés Compuesto</span> vs. <span class="text-rose-400">Inflación</span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- Botón de reinicio rápido en cabecera -->
+        <div class="flex items-center gap-2 self-start md:self-center">
+          <button id="btnResetTop" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition active:scale-95">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            Restablecer valores
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Navegación por Pestañas -->
+      <nav aria-label="Secciones de la WebQuest" class="mt-5 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+        <button type="button" data-tab="simulador" class="tab-btn active-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          1. Simulador Interactivo
+        </button>
+
+        <button type="button" data-tab="casos" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-white/10 text-slate-200 hover:bg-white/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+          </svg>
+          2. 3 Casos de Estudio (16 a 36 años)
+        </button>
+
+        <button type="button" data-tab="formulas" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-white/10 text-slate-200 hover:bg-white/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+          3. Guía de Fórmulas y Reto WebQuest
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Aviso de validación inline (reemplaza cualquier alert()) -->
+  <div id="validationBanner" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+    <div class="flex items-center justify-between gap-3 bg-amber-50 border border-amber-300 text-amber-900 px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm">
+      <div class="flex items-center gap-2">
+        <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+        </svg>
+        <span id="validationText">Se ajustó automáticamente un parámetro fuera del rango permitido.</span>
+      </div>
+      <button type="button" onclick="document.getElementById('validationBanner').classList.add('hidden')" class="text-amber-700 hover:text-amber-950 font-semibold px-2">✕</button>
+    </div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: SIMULADOR INTERACTIVO                                      -->
+    <!-- ===================================================================== -->
+    <section id="tab-simulador" class="tab-content space-y-6">
+      
+      <!-- Grid Principal: Panel de Controles (Izquierda) + Visualización y Hitos (Derecha) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- PANEL DE PARÁMETROS INTERACTIVOS -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Parámetros del Plan</h2>
+              <p class="text-xs text-slate-500">Modifica los valores en tiempo real</p>
+            </div>
+            <button id="btnResetPanel" type="button" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg transition">
+              Por defecto
+            </button>
+          </div>
+
+          <!-- 1. Capital Inicial (P) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="inputP" class="text-sm font-semibold text-slate-700">
+                Capital inicial (<span class="font-mono text-indigo-600">P</span>)
+              </label>
+              <div class="relative w-28">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-mono">$</span>
+                <input id="inputP" type="number" min="0" max="100000" step="50" value="500"
+                  class="w-full pl-6 pr-2 py-1 text-right font-mono text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+            </div>
+            <input id="sliderP" type="range" min="0" max="10000" step="50" value="500" class="w-full">
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span>$0</span>
+              <span>$5,000</span>
+              <span>$10,000</span>
+            </div>
+          </div>
+
+          <!-- 2. Ahorro Mensual (PMT) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="inputPMT" class="text-sm font-semibold text-slate-700">
+                Ahorro mensual (<span class="font-mono text-indigo-600">PMT</span>)
+              </label>
+              <div class="relative w-28">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-mono">$</span>
+                <input id="inputPMT" type="number" min="0" max="10000" step="5" value="50"
+                  class="w-full pl-6 pr-2 py-1 text-right font-mono text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+            </div>
+            <input id="sliderPMT" type="range" min="0" max="1000" step="5" value="50" class="w-full">
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span>$0/mes</span>
+              <span>$500/mes</span>
+              <span>$1,000/mes</span>
+            </div>
+          </div>
+
+          <!-- 3. Tasa de Interés Anual (r) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="inputR" class="text-sm font-semibold text-slate-700">
+                Interés anual (<span class="font-mono text-emerald-600">r</span>)
+              </label>
+              <div class="relative w-28">
+                <input id="inputR" type="number" min="0" max="30" step="0.1" value="8.0"
+                  class="w-full pl-2 pr-6 py-1 text-right font-mono text-sm font-semibold text-emerald-700 bg-emerald-50/50 border border-emerald-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-emerald-600 text-xs font-mono">%</span>
+              </div>
+            </div>
+            <input id="sliderR" type="range" min="0" max="20" step="0.5" value="8.0" class="w-full slider-growth">
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span>0%</span>
+              <span>10%</span>
+              <span>20%</span>
+            </div>
+          </div>
+
+          <!-- 4. Tasa de Inflación Anual (i) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="inputI" class="text-sm font-semibold text-slate-700">
+                Inflación anual (<span class="font-mono text-rose-600">i</span>)
+              </label>
+              <div class="relative w-28">
+                <input id="inputI" type="number" min="0" max="30" step="0.1" value="3.5"
+                  class="w-full pl-2 pr-6 py-1 text-right font-mono text-sm font-semibold text-rose-700 bg-rose-50/50 border border-rose-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-rose-600 text-xs font-mono">%</span>
+              </div>
+            </div>
+            <input id="sliderI" type="range" min="0" max="15" step="0.5" value="3.5" class="w-full slider-inflation">
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span>0%</span>
+              <span>7.5%</span>
+              <span>15%</span>
+            </div>
+          </div>
+
+          <!-- 5. Frecuencia de Capitalización (n) -->
+          <div class="space-y-2 pt-1">
+            <label for="selectN" class="block text-sm font-semibold text-slate-700">
+              Frecuencia de capitalización (<span class="font-mono text-indigo-600">n</span>)
+            </label>
+            <select id="selectN" class="w-full px-3 py-2.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="12" selected>Mensual (n = 12 veces/año)</option>
+              <option value="4">Trimestral (n = 4 veces/año)</option>
+              <option value="1">Anual (n = 1 vez/año)</option>
+            </select>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              Los aportes mensuales se agrupan al periodo de capitalización (<span class="font-mono">PMT × 12/n</span>) para aplicar exactamente la tasa periódica <span class="font-mono">r/n</span>.
+            </p>
+          </div>
+
+          <!-- 6. Horizonte de Tiempo (t) -->
+          <div class="space-y-2 pt-1 border-t border-slate-100">
+            <div class="flex items-center justify-between">
+              <label for="inputT" class="text-sm font-semibold text-slate-700">
+                Horizonte de tiempo (<span class="font-mono text-indigo-600">t</span>)
+              </label>
+              <span class="font-mono text-sm font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-lg">
+                <span id="labelT">20</span> años
+              </span>
+            </div>
+            <!-- Botones rápidos para 5, 10 y 20 años -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-years="5" class="horizon-btn py-2 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 transition">
+                5 años
+              </button>
+              <button type="button" data-years="10" class="horizon-btn py-2 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 transition">
+                10 años
+              </button>
+              <button type="button" data-years="20" class="horizon-btn active-horizon py-2 px-3 rounded-xl text-xs font-bold border border-indigo-600 bg-indigo-600 text-white shadow-sm transition">
+                20 años
+              </button>
+            </div>
+            <input id="sliderT" type="range" min="1" max="40" step="1" value="20" class="w-full mt-2">
+          </div>
+        </aside>
+
+        <!-- PANEL DERECHO: TARJETAS DE HITOS + GRÁFICAS -->
+        <div class="lg:col-span-8 space-y-6">
+          
+          <!-- Tarjetas de Resumen de Hitos (5, 10 y 20 años + Horizonte seleccionado si difiere) -->
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Hitos Clave de Tu Proyección</h2>
+              <span class="text-xs text-slate-500">Comparativa entre capital aportado, saldo nominal y poder adquisitivo real</span>
+            </div>
+            <div id="milestonesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <!-- Se renderiza dinámicamente con JS -->
+            </div>
+          </div>
+
+          <!-- Resumen Neto Real al Horizonte Seleccionado -->
+          <div id="netSummaryCard" class="bg-gradient-to-r from-indigo-900 to-slate-900 text-white rounded-2xl p-5 shadow-md border border-indigo-800/50">
+            <!-- Se renderiza dinámicamente con JS -->
+          </div>
+
+          <!-- GRÁFICA 1: Ahorro Tradicional vs. Inversión Acumulada (Nominal) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 mb-1">
+                  Gráfica 1 • Crecimiento Nominal
+                </span>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">
+                  Ahorro Tradicional (sin interés) vs. Inversión con Interés Compuesto
+                </h3>
+                <p class="text-xs text-slate-500">
+                  Observa cómo la curva verde se separa exponencialmente del dinero aportado gracias a <span class="font-mono text-slate-700">(1 + r/n)<sup>nt</sup></span>.
+                </p>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chartNominal"></canvas>
+            </div>
+          </div>
+
+          <!-- GRÁFICA 2: Poder Adquisitivo Real (Ajustado por Inflación) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 mb-1">
+                  Gráfica 2 • Poder Adquisitivo Real
+                </span>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">
+                  Poder de Compra Real (Ajustado por Inflación: <span class="font-mono text-rose-600">V = A(1 - i)<sup>t</sup></span>)
+                </h3>
+                <p class="text-xs text-slate-500">
+                  ¿Cuánto podrás comprar realmente en el futuro con ese dinero? Compara guardar bajo el colchón vs. invertir.
+                </p>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chartReal"></canvas>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TABLA PROYECTADA AÑO A AÑO HASTA EL HORIZONTE ELEGIDO -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Tabla de Proyección Año a Año (0 a <span id="tableHorizonLabel">20</span> años)</h3>
+            <p class="text-xs text-slate-500">Detalle exacto del capital aportado, crecimiento compuesto y valor real descontando la inflación.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg">
+            Fórmula Real: <code class="font-mono font-bold text-indigo-700">V_real = A_total · (1 - i)^t</code>
+          </span>
+        </div>
+
+        <div class="overflow-x-auto table-scroll max-h-96 border border-slate-200 rounded-xl">
+          <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+            <thead class="bg-slate-50 sticky top-0 z-10 text-slate-700 font-semibold">
+              <tr>
+                <th class="px-4 py-3 text-left">Año (t)</th>
+                <th class="px-4 py-3 text-right">Total Aportado ($)</th>
+                <th class="px-4 py-3 text-right text-rose-700">Ahorro Real sin Interés ($)</th>
+                <th class="px-4 py-3 text-right text-emerald-700">Inversión Acumulada ($)</th>
+                <th class="px-4 py-3 text-right text-indigo-700">Poder Adquisitivo Real ($)</th>
+                <th class="px-4 py-3 text-right">Ganancia / Pérdida Neta Real ($)</th>
+              </tr>
+            </thead>
+            <tbody id="projectionTableBody" class="divide-y divide-slate-100 font-mono text-xs sm:text-sm bg-white">
+              <!-- Filas generadas dinámicamente -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: 3 CASOS DE ESTUDIO (16 A 36 AÑOS)                          -->
+    <!-- ===================================================================== -->
+    <section id="tab-casos" class="tab-content hidden space-y-6">
+      
+      <!-- Cabecera y Controles de Escenario -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-5">
+          <div class="max-w-2xl">
+            <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-1.5">
+              Experimento Demostrativo • De los 16 a los 36 años (20 años)
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+              3 Casos de Estudio: El Poder del Tiempo (<span class="font-mono text-indigo-600">t</span>) frente al Dinero
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Compara tres jóvenes que aportan exactamente la misma cantidad total de dinero (<strong class="text-slate-800">$6,000</strong> en total), pero toman decisiones distintas sobre <strong>cuándo empezar</strong> y <strong>dónde guardar su dinero</strong>.
+            </p>
+          </div>
+
+          <!-- Mini panel para ajustar tasas en los 3 casos -->
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div>
+              <label for="casesRateR" class="block text-[11px] font-bold uppercase text-emerald-700">Tasa Inversión (r)</label>
+              <div class="flex items-center gap-1 mt-1">
+                <input id="casesRateR" type="number" min="1" max="20" step="0.5" value="8.0" class="w-20 px-2 py-1 text-right font-mono text-sm font-bold bg-white border border-emerald-300 rounded-lg text-emerald-800">
+                <span class="text-xs font-mono font-bold text-emerald-700">%</span>
+              </div>
+            </div>
+            <div>
+              <label for="casesRateI" class="block text-[11px] font-bold uppercase text-rose-700">Inflación Anual (i)</label>
+              <div class="flex items-center gap-1 mt-1">
+                <input id="casesRateI" type="number" min="0" max="15" step="0.5" value="3.5" class="w-20 px-2 py-1 text-right font-mono text-sm font-bold bg-white border border-rose-300 rounded-lg text-rose-800">
+                <span class="text-xs font-mono font-bold text-rose-700">%</span>
+              </div>
+            </div>
+            <div class="self-end">
+              <button id="btnResetCases" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition">
+                Restablecer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjetas de los 3 Perfiles -->
+        <div id="casesCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-6">
+          <!-- Renderizado dinámico con JS -->
+        </div>
+      </div>
+
+      <!-- Gráfica Comparativa de las 3 Curvas -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">
+              Evolución Comparativa de los 3 Casos (Edad 16 a 36 años)
+            </h3>
+            <p class="text-xs text-slate-500">
+              Nota cómo el <strong>Inversionista Joven</strong> (línea verde) supera ampliamente al <strong>Inversionista Tardío</strong> (línea azul), aunque ambos aportaron $6,000 de su bolsillo.
+            </p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+            <button type="button" id="btnCasesNominal" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition">
+              Valor Nominal ($)
+            </button>
+            <button type="button" id="btnCasesReal" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+              Poder Adquisitivo Real ($)
+            </button>
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="chartCases"></canvas>
+        </div>
+      </div>
+
+      <!-- Demostración Matemática y Conclusión Educativa -->
+      <div id="mathConclusionBox" class="bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white rounded-2xl p-6 sm:p-7 shadow-lg border border-indigo-700/40">
+        <!-- Renderizado dinámico con cifras exactas -->
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 3: GUÍA DE FÓRMULAS Y ACTIVIDAD WEBQUEST                      -->
+    <!-- ===================================================================== -->
+    <section id="tab-formulas" class="tab-content hidden space-y-6">
+      
+      <!-- Tarjetas de Explicación Matemática -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Fórmula 1: Interés Compuesto -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-4">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-3">
+              1. Crecimiento Exponencial
+            </span>
+            <h3 class="text-lg font-bold text-slate-900">Interés Compuesto con Aportes</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Los intereses generados en cada periodo se suman al capital para producir nuevos intereses. Cuando agregas aportes periódicos (<span class="font-mono">PMT</span>), cada depósito también empieza a capitalizarse.
+            </p>
+          </div>
+          <div class="bg-slate-900 text-emerald-300 p-4 rounded-xl font-mono text-xs sm:text-sm overflow-x-auto space-y-2">
+            <div>A = P(1 + r/n)<sup>nt</sup> + A<sub>p</sub> · [((1 + r/n)<sup>nt</sup> - 1) / (r/n)]</div>
+            <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-2">
+              • P: Capital inicial<br>
+              • r: Tasa de interés anual (decimal)<br>
+              • n: Capitalizaciones por año (12, 4, 1)<br>
+              • t: Tiempo en años • A<sub>p</sub>: Aporte por periodo
+            </div>
+          </div>
+        </div>
+
+        <!-- Fórmula 2: Inflación -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-4">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 mb-3">
+              2. Pérdida de Poder de Compra
+            </span>
+            <h3 class="text-lg font-bold text-slate-900">Erosión por Inflación</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Si guardas dinero en efectivo sin rendimiento, la subida general de precios (<span class="font-mono">i</span>) reduce la cantidad de bienes y servicios que puedes comprar con ese mismo monto en el futuro.
+            </p>
+          </div>
+          <div class="bg-slate-900 text-rose-300 p-4 rounded-xl font-mono text-xs sm:text-sm overflow-x-auto space-y-2">
+            <div>V = P(1 - i)<sup>t</sup></div>
+            <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-2">
+              • V: Valor real o poder adquisitivo<br>
+              • P: Dinero acumulado sin interés<br>
+              • i: Tasa de inflación anual (decimal)<br>
+              • t: Años transcurridos
+            </div>
+          </div>
+        </div>
+
+        <!-- Fórmula 3: Rendimiento Neto Real -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-4">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 mb-3">
+              3. Balance Verdadero
+            </span>
+            <h3 class="text-lg font-bold text-slate-900">Poder Adquisitivo Real Neto</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Para saber si realmente ganaste riqueza, descontamos el efecto de la inflación (<span class="font-mono">i</span>) sobre el capital acumulado (<span class="font-mono">A</span>) y lo comparamos contra el dinero que salió de tu bolsillo.
+            </p>
+          </div>
+          <div class="bg-slate-900 text-indigo-300 p-4 rounded-xl font-mono text-xs sm:text-sm overflow-x-auto space-y-2">
+            <div>V<sub>real</sub> = A · (1 - i)<sup>t</sup></div>
+            <div>Ganancia Neta Real = V<sub>real</sub> - Total Aportado</div>
+            <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-2">
+              • Si r &gt; i, tu poder de compra crece.<br>
+              • Si r &lt; i, pierdes poder adquisitivo real.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Guía Didáctica para Estudiantes y Docentes (WebQuest) -->
+      <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/80 space-y-5">
+        <div class="border-b border-slate-100 pb-4">
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Guía de Actividades WebQuest (Aula de Bachillerato)</h3>
+          <p class="text-sm text-slate-600 mt-1">Sugerencia de secuencia didáctica para trabajar en clase con el simulador:</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
+            <h4 class="font-bold text-indigo-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">1</span>
+              Reto 1: El enemigo silencioso
+            </h4>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              En el Simulador, coloca <strong>Interés anual = 0%</strong>, <strong>Inflación = 4%</strong>, Capital inicial = <strong>$1,000</strong> y Ahorro mensual = <strong>$0</strong>. Observa a los 20 años cuánto poder de compra real conservas aplicando <span class="font-mono text-rose-700">V = 1000(1 - 0.04)<sup>20</sup></span>.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
+            <h4 class="font-bold text-indigo-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">2</span>
+              Reto 2: Frecuencia de capitalización
+            </h4>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Mantén <span class="font-mono">P = $1,000</span>, <span class="font-mono">PMT = $100</span>, <span class="font-mono">r = 10%</span> y <span class="font-mono">t = 20 años</span>. Cambia <span class="font-mono">n</span> entre Anual (1), Trimestral (4) y Mensual (12). Explica por qué aumenta el monto final cuando <span class="font-mono">n</span> es mayor.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
+            <h4 class="font-bold text-indigo-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">3</span>
+              Reto 3: Debate de los 16 a los 36 años
+            </h4>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Ve a la pestaña <strong>3 Casos de Estudio</strong>. Analiza por qué el inversionista tardío no logra alcanzar al inversionista joven a pesar de duplicar el esfuerzo mensual ($50 vs. $25).
+            </p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
+            <h4 class="font-bold text-indigo-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">4</span>
+              Reto 4: Tu meta personal
+            </h4>
+            <p class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Define una meta real (ej. estudios superiores o emprendimiento a 5 o 10 años) y calcula cuánto debes ahorrar mensualmente para superar la inflación proyectada de tu país.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>Proyecto WebQuest • Educación Financiera para Jóvenes (Bachillerato)</p>
+      <p class="font-mono">Modelado exacto: A = P(1+r/n)<sup>nt</sup> &bull; V = P(1-i)<sup>t</sup></p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA MATEMÁTICA, VALIDACIÓN Y GRÁFICAS EN JAVASCRIPT                -->
+  <!-- ===================================================================== -->
+  <script>
+    // Valores por defecto del simulador principal
+    const DEFAULTS = {
+      P: 500,
+      PMT: 50,
+      r: 8.0,
+      i: 3.5,
+      n: 12,
+      t: 20
+    };
+
+    // Estado reactivo del simulador
+    let state = { ...DEFAULTS };
+
+    // Estado de la pestaña Casos de Estudio
+    let casesState = {
+      r: 8.0,
+      i: 3.5,
+      viewMode: 'nominal' // 'nominal' | 'real'
+    };
+
+    // Instancias globales de Chart.js
+    let chartNominalInstance = null;
+    let chartRealInstance = null;
+    let chartCasesInstance = null;
+
+    // Formateador de moneda estándar ($)
+    const fmtCurrency = (val) => {
+      const num = Number.isFinite(val) ? val : 0;
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(num);
+    };
+
+    const fmtCurrencyShort = (val) => {
+      const num = Number.isFinite(val) ? val : 0;
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(num);
+    };
+
+    // Muestra un aviso no intrusivo si se corrige un parámetro inválido (sin usar alert())
+    let validationTimeout = null;
+    function showValidationNotice(msg) {
+      const banner = document.getElementById('validationBanner');
+      const text = document.getElementById('validationText');
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(validationTimeout);
+      validationTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 4500);
+    }
+
+    /**
+     * FÓRMULA EXACTA DE INTERÉS COMPUESTO CON CAPITAL INICIAL Y APORTES PERIÓDICOS:
+     * A(t) = P * (1 + r/n)^(n*t) + Aporte_periodico * [ ((1 + r/n)^(n*t) - 1) / (r/n) ]
+     * Donde Aporte_periodico = PMT * (12 / n) para mantener equivalencia mensual con frecuencia n.
+     */
+    function calculateCompoundAmount(P, PMT, annualRatePercent, n, t) {
+      if (t === 0) return P;
+      const r = annualRatePercent / 100;
+      const periods = n * t;
+      const periodicContribution = PMT * (12 / n);
+
+      if (r === 0) {
+        return P + (PMT * 12 * t);
+      }
+
+      const ratePerPeriod = r / n;
+      const compoundFactor = Math.pow(1 + ratePerPeriod, periods);
+      const futureValuePrincipal = P * compoundFactor;
+      const futureValueContributions = periodicContribution * ((compoundFactor - 1) / ratePerPeriod);
+
+      return futureValuePrincipal + futureValueContributions;
+    }
+
+    /**
+     * FÓRMULA EXACTA DE INFLACIÓN / PODER ADQUISITIVO REAL:
+     * V = A * (1 - i)^t
+     */
+    function calculateRealPurchasingPower(nominalAmount, annualInflationPercent, t) {
+      const i = annualInflationPercent / 100;
+      // Seguridad si la inflación ingresada supera 100%
+      const factor = Math.max(0, 1 - i);
+      return nominalAmount * Math.pow(factor, t);
+    }
+
+    /**
+     * Genera la serie de datos año a año desde t = 0 hasta maxYears
+     */
+    function generateProjectionSeries(params, maxYears) {
+      const series = [];
+      for (let year = 0; year <= maxYears; year++) {
+        // Total dinero aportado de su bolsillo (sin interés)
+        const totalContributed = params.P + (params.PMT * 12 * year);
+        
+        // Valor real del ahorro tradicional sin interés aplicando V = P_acumulado * (1 - i)^t
+        const traditionalReal = calculateRealPurchasingPower(totalContributed, params.i, year);
+        
+        // Capital acumulado con interés compuesto
+        const compoundNominal = calculateCompoundAmount(params.P, params.PMT, params.r, params.n, year);
+        
+        // Poder adquisitivo real de la inversión aplicando V_real = A * (1 - i)^t
+        const compoundReal = calculateRealPurchasingPower(compoundNominal, params.i, year);
+        
+        // Ganancia o pérdida neta real respecto al capital aportado
+        const netRealGain = compoundReal - totalContributed;
+
+        series.push({
+          year,
+          totalContributed,
+          traditionalReal,
+          compoundNominal,
+          compoundReal,
+          netRealGain
+        });
+      }
+      return series;
+    }
+
+    /**
+     * Actualiza las tarjetas de hitos (5, 10 y 20 años)
+     */
+    function renderMilestones() {
+      const milestones = [5, 10, 20];
+      const grid = document.getElementById('milestonesGrid');
+      grid.innerHTML = '';
+
+      milestones.forEach((yr) => {
+        const contributed = state.P + (state.PMT * 12 * yr);
+        const nominal = calculateCompoundAmount(state.P, state.PMT, state.r, state.n, yr);
+        const real = calculateRealPurchasingPower(nominal, state.i, yr);
+        const isCurrentHorizon = state.t === yr;
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-4 sm:p-5 border transition ${
+          isCurrentHorizon 
+            ? 'bg-indigo-50/70 border-indigo-400 shadow-sm ring-1 ring-indigo-300' 
+            : 'bg-white border-slate-200/80 shadow-sm'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+              isCurrentHorizon ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'
+            }">
+              Hito ${yr} años
+            </span>
+            <span class="text-[11px] font-medium text-slate-400">n = ${state.n}</span>
+          </div>
+          
+          <div class="space-y-2.5">
+            <div>
+              <div class="text-[11px] text-slate-500">Inversión Acumulada (Nominal)</div>
+              <div class="text-lg sm:text-xl font-extrabold font-mono text-emerald-600 tracking-tight">
+                ${fmtCurrency(nominal)}
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500">Poder Real (<span class="font-mono">V<sub>real</sub></span>):</span>
+              <span class="font-mono font-bold text-indigo-700">${fmtCurrency(real)}</span>
+            </div>
+
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-500">Total Aportado:</span>
+              <span class="font-mono font-medium text-slate-700">${fmtCurrency(contributed)}</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    /**
+     * Renderiza el banner de resumen neto real para el horizonte seleccionado (state.t)
+     */
+    function renderNetSummary(finalPoint) {
+      const card = document.getElementById('netSummaryCard');
+      const isPositive = finalPoint.netRealGain >= 0;
+      const traditionalLoss = finalPoint.totalContributed - finalPoint.traditionalReal;
+
+      card.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">
+              Balance Final a ${state.t} ${state.t === 1 ? 'año' : 'años'}
+            </div>
+            <div class="text-2xl sm:text-3xl font-extrabold font-mono text-white mt-1">
+              ${fmtCurrency(finalPoint.compoundNominal)}
+            </div>
+            <div class="text-xs text-slate-300 mt-1">
+              Aportado de tu bolsillo: <span class="font-mono font-semibold text-white">${fmtCurrency(finalPoint.totalContributed)}</span>
+            </div>
+          </div>
+
+          <div class="bg-white/10 rounded-xl p-3.5 border border-white/10">
+            <div class="text-xs text-indigo-200 font-medium">Poder Adquisitivo Real (Inversión)</div>
+            <div class="text-xl font-bold font-mono text-emerald-300 mt-0.5">
+              ${fmtCurrency(finalPoint.compoundReal)}
+            </div>
+            <div class="text-[11px] mt-1 ${isPositive ? 'text-emerald-200' : 'text-rose-300'}">
+              ${isPositive ? 'Ganancia neta real:' : 'Pérdida neta real:'} 
+              <strong class="font-mono">${isPositive ? '+' : ''}${fmtCurrency(finalPoint.netRealGain)}</strong>
+            </div>
+          </div>
+
+          <div class="bg-rose-950/50 rounded-xl p-3.5 border border-rose-500/30">
+            <div class="text-xs text-rose-200 font-medium">Si lo guardas en casa (0% interés)</div>
+            <div class="text-xl font-bold font-mono text-rose-300 mt-0.5">
+              ${fmtCurrency(finalPoint.traditionalReal)}
+            </div>
+            <div class="text-[11px] text-rose-200/90 mt-1">
+              La inflación te quita <strong class="font-mono">${fmtCurrency(traditionalLoss)}</strong> en poder de compra.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Renderiza la tabla proyectada año a año
+     */
+    function renderProjectionTable(series) {
+      document.getElementById('tableHorizonLabel').textContent = state.t;
+      const tbody = document.getElementById('projectionTableBody');
+      tbody.innerHTML = '';
+
+      series.forEach((row) => {
+        const tr = document.createElement('tr');
+        const isGain = row.netRealGain >= 0;
+        tr.className = 'hover:bg-slate-50/90 transition';
+        tr.innerHTML = `
+          <td class="px-4 py-2.5 font-sans font-semibold text-slate-700">Año ${row.year}</td>
+          <td class="px-4 py-2.5 text-right text-slate-600">${fmtCurrency(row.totalContributed)}</td>
+          <td class="px-4 py-2.5 text-right text-rose-600">${fmtCurrency(row.traditionalReal)}</td>
+          <td class="px-4 py-2.5 text-right font-bold text-emerald-600">${fmtCurrency(row.compoundNominal)}</td>
+          <td class="px-4 py-2.5 text-right font-bold text-indigo-700">${fmtCurrency(row.compoundReal)}</td>
+          <td class="px-4 py-2.5 text-right font-semibold ${isGain ? 'text-emerald-600' : 'text-rose-600'}">
+            ${isGain ? '+' : ''}${fmtCurrency(row.netRealGain)}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /**
+     * Inicializa o actualiza las 2 gráficas del simulador principal
+     */
+    function updateSimulatorCharts(series) {
+      const labels = series.map(d => `Año ${d.year}`);
+      const contributedData = series.map(d => Number(d.totalContributed.toFixed(2)));
+      const nominalData = series.map(d => Number(d.compoundNominal.toFixed(2)));
+      const traditionalRealData = series.map(d => Number(d.traditionalReal.toFixed(2)));
+      const compoundRealData = series.map(d => Number(d.compoundReal.toFixed(2)));
+
+      const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false,
+        },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              usePointStyle: true,
+              boxWidth: 8,
+              font: { family: 'Inter', size: 12, weight: '600' }
+            }
+          },
+          tooltip: {
+            backgroundColor: 'rgba(15, 23, 42, 0.94)',
+            titleFont: { family: 'Inter', size: 13, weight: 'bold' },
+            bodyFont: { family: 'JetBrains Mono', size: 12 },
+            padding: 12,
+            cornerRadius: 10,
+            callbacks: {
+              label: function(ctx) {
+                return ` ${ctx.dataset.label}: ${fmtCurrency(ctx.parsed.y)}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: { family: 'Inter', size: 11 }, maxRotation: 0, autoSkipPadding: 16 }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: '#f1f5f9' },
+            ticks: {
+              font: { family: 'JetBrains Mono', size: 11 },
+              callback: (value) => fmtCurrencyShort(value)
+            }
+          }
+        }
+      };
+
+      // GRÁFICA 1: Ahorro Tradicional vs Inversión Acumulada
+      const ctx1 = document.getElementById('chartNominal').getContext('2d');
+      if (chartNominalInstance) {
+        chartNominalInstance.data.labels = labels;
+        chartNominalInstance.data.datasets[0].data = nominalData;
+        chartNominalInstance.data.datasets[1].data = contributedData;
+        chartNominalInstance.update();
+      } else {
+        chartNominalInstance = new Chart(ctx1, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Inversión Acumulada (Interés Compuesto)',
+                data: nominalData,
+                borderColor: '#059669',
+                backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                borderWidth: 3,
+                pointRadius: 2.5,
+                pointHoverRadius: 6,
+                fill: true,
+                tension: 0.25
+              },
+              {
+                label: 'Ahorro Tradicional (Sin Interés)',
+                data: contributedData,
+                borderColor: '#64748b',
+                backgroundColor: 'rgba(100, 116, 139, 0.08)',
+                borderWidth: 2.5,
+                borderDash: [6, 4],
+                pointRadius: 2,
+                pointHoverRadius: 5,
+                fill: true,
+                tension: 0.1
+              }
+            ]
+          },
+          options: commonOptions
+        });
+      }
+
+      // GRÁFICA 2: Poder Adquisitivo Real
+      const ctx2 = document.getElementById('chartReal').getContext('2d');
+      if (chartRealInstance) {
+        chartRealInstance.data.labels = labels;
+        chartRealInstance.data.datasets[0].data = compoundRealData;
+        chartRealInstance.data.datasets[1].data = traditionalRealData;
+        chartRealInstance.update();
+      } else {
+        chartRealInstance = new Chart(ctx2, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Poder Adquisitivo Real (Inversión)',
+                data: compoundRealData,
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79, 70, 229, 0.14)',
+                borderWidth: 3,
+                pointRadius: 2.5,
+                pointHoverRadius: 6,
+                fill: true,
+                tension: 0.25
+              },
+              {
+                label: 'Poder Adquisitivo Real (Bajo el colchón)',
+                data: traditionalRealData,
+                borderColor: '#e11d48',
+                backgroundColor: 'rgba(225, 29, 72, 0.10)',
+                borderWidth: 2.5,
+                pointRadius: 2.5,
+                pointHoverRadius: 6,
+                fill: true,
+                tension: 0.25
+              }
+            ]
+          },
+          options: commonOptions
+        });
+      }
+    }
+
+    /**
+     * Función maestra que recalcula y refresca todo el Simulador Principal
+     */
+    function refreshSimulator() {
+      const series = generateProjectionSeries(state, state.t);
+      const finalPoint = series[series.length - 1];
+
+      renderMilestones();
+      renderNetSummary(finalPoint);
+      updateSimulatorCharts(series);
+      renderProjectionTable(series);
+
+      // Resaltar botones de horizonte rápido (5, 10, 20)
+      document.querySelectorAll('.horizon-btn').forEach(btn => {
+        const yrs = parseInt(btn.dataset.years, 10);
+        if (yrs === state.t) {
+          btn.className = 'horizon-btn active-horizon py-2 px-3 rounded-xl text-xs font-bold border border-indigo-600 bg-indigo-600 text-white shadow-sm transition';
+        } else {
+          btn.className = 'horizon-btn py-2 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 transition';
+        }
+      });
+    }
+
+    /**
+     * Sincroniza controles de entrada con validación segura (sin alert)
+     */
+    function bindSimulatorInputs() {
+      const syncPair = (inputId, sliderId, key, min, max, label) => {
+        const inputEl = document.getElementById(inputId);
+        const sliderEl = document.getElementById(sliderId);
+
+        inputEl.addEventListener('input', () => {
+          let val = parseFloat(inputEl.value);
+          if (isNaN(val)) return;
+          if (val < min) {
+            val = min;
+            inputEl.value = min;
+            showValidationNotice(`El parámetro "${label}" no puede ser menor a ${min}.`);
+          } else if (val > max) {
+            val = max;
+            inputEl.value = max;
+            showValidationNotice(`El parámetro "${label}" se ajustó al máximo permitido (${max}).`);
+          }
+          state[key] = val;
+          if (sliderEl) {
+            sliderEl.value = Math.min(parseFloat(sliderEl.max), Math.max(parseFloat(sliderEl.min), val));
+          }
+          refreshSimulator();
+        });
+
+        inputEl.addEventListener('blur', () => {
+          if (inputEl.value === '' || isNaN(parseFloat(inputEl.value))) {
+            inputEl.value = DEFAULTS[key];
+            state[key] = DEFAULTS[key];
+            if (sliderEl) sliderEl.value = DEFAULTS[key];
+            showValidationNotice(`Valor vacío restaurado al valor por defecto (${DEFAULTS[key]}).`);
+            refreshSimulator();
+          }
+        });
+
+        if (sliderEl) {
+          sliderEl.addEventListener('input', () => {
+            const val = parseFloat(sliderEl.value);
+            state[key] = val;
+            inputEl.value = val;
+            refreshSimulator();
+          });
+        }
+      };
+
+      syncPair('inputP', 'sliderP', 'P', 0, 1000000, 'Capital inicial');
+      syncPair('inputPMT', 'sliderPMT', 'PMT', 0, 50000, 'Ahorro mensual');
+      syncPair('inputR', 'sliderR', 'r', 0, 50, 'Tasa de interés anual');
+      syncPair('inputI', 'sliderI', 'i', 0, 50, 'Tasa de inflación anual');
+
+      // Selector de frecuencia n
+      const selectN = document.getElementById('selectN');
+      selectN.addEventListener('change', () => {
+        state.n = parseInt(selectN.value, 10) || 12;
+        refreshSimulator();
+      });
+
+      // Slider de tiempo t
+      const sliderT = document.getElementById('sliderT');
+      const labelT = document.getElementById('labelT');
+      sliderT.addEventListener('input', () => {
+        state.t = parseInt(sliderT.value, 10);
+        labelT.textContent = state.t;
+        refreshSimulator();
+      });
+
+      // Botones rápidos de 5, 10 y 20 años
+      document.querySelectorAll('.horizon-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const yrs = parseInt(btn.dataset.years, 10);
+          state.t = yrs;
+          sliderT.value = yrs;
+          labelT.textContent = yrs;
+          refreshSimulator();
+        });
+      });
+
+      // Botones de restablecer valores por defecto
+      const resetAll = () => {
+        state = { ...DEFAULTS };
+        document.getElementById('inputP').value = DEFAULTS.P;
+        document.getElementById('sliderP').value = DEFAULTS.P;
+        document.getElementById('inputPMT').value = DEFAULTS.PMT;
+        document.getElementById('sliderPMT').value = DEFAULTS.PMT;
+        document.getElementById('inputR').value = DEFAULTS.r;
+        document.getElementById('sliderR').value = DEFAULTS.r;
+        document.getElementById('inputI').value = DEFAULTS.i;
+        document.getElementById('sliderI').value = DEFAULTS.i;
+        document.getElementById('selectN').value = DEFAULTS.n;
+        document.getElementById('sliderT').value = DEFAULTS.t;
+        document.getElementById('labelT').textContent = DEFAULTS.t;
+
+        casesState.r = 8.0;
+        casesState.i = 3.5;
+        document.getElementById('casesRateR').value = 8.0;
+        document.getElementById('casesRateI').value = 3.5;
+
+        refreshSimulator();
+        refreshCasesStudy();
+      };
+
+      document.getElementById('btnResetTop').addEventListener('click', resetAll);
+      document.getElementById('btnResetPanel').addEventListener('click', resetAll);
+    }
+
+    // =========================================================================
+    // SECCIÓN 2: LÓGICA DE LOS 3 CASOS DE ESTUDIO (16 A 36 AÑOS)
+    // =========================================================================
+    function computeThreeCasesData() {
+      const ages = [];
+      const saverNominal = [];
+      const saverReal = [];
+      const youngNominal = [];
+      const youngReal = [];
+      const lateNominal = [];
+      const lateReal = [];
+
+      const r = casesState.r;
+      const i = casesState.i;
+
+      // De edad 16 (t = 0) hasta edad 36 (t = 20)
+      for (let t = 0; t <= 20; t++) {
+        const age = 16 + t;
+        ages.push(`${age} años`);
+
+        // Caso 1: El Ahorrador ($25/mes durante 20 años, 0% interés)
+        const sNom = 25 * 12 * t;
+        const sReal = calculateRealPurchasingPower(sNom, i, t);
+        saverNominal.push(Number(sNom.toFixed(2)));
+        saverReal.push(Number(sReal.toFixed(2)));
+
+        // Caso 2: El Inversionista Joven (16 a 36 años: $25/mes durante 20 años a tasa r, capitalización mensual n=12)
+        const yNom = calculateCompoundAmount(0, 25, r, 12, t);
+        const yReal = calculateRealPurchasingPower(yNom, i, t);
+        youngNominal.push(Number(yNom.toFixed(2)));
+        youngReal.push(Number(yReal.toFixed(2)));
+
+        // Caso 3: El Inversionista Tardío (Empieza a los 26 años [t=10]: $50/mes durante 10 años a tasa r, n=12)
+        let lNom = 0;
+        if (age > 26) {
+          const activeYears = age - 26;
+          lNom = calculateCompoundAmount(0, 50, r, 12, activeYears);
+        }
+        // El poder adquisitivo real a los 36 años se descuenta por los 20 años transcurridos desde los 16 (o 10 años desde su inicio; descontamos por activeYears para comparar poder adquisitivo respecto al momento en que inicia su esfuerzo, o por t=20 respecto a los 16 años)
+        // Usamos el horizonte completo de 20 años (t) desde los 16 años para comparar poder de compra en la misma línea temporal de los 16 años:
+        const lReal = calculateRealPurchasingPower(lNom, i, t);
+        lateNominal.push(Number(lNom.toFixed(2)));
+        lateReal.push(Number(lReal.toFixed(2)));
+      }
+
+      return {
+        ages,
+        saverNominal,
+        saverReal,
+        youngNominal,
+        youngReal,
+        lateNominal,
+        lateReal
+      };
+    }
+
+    function refreshCasesStudy() {
+      const data = computeThreeCasesData();
+      const idxFinal = 20; // Edad 36
+
+      const sNomFinal = data.saverNominal[idxFinal];
+      const sRealFinal = data.saverReal[idxFinal];
+      const yNomFinal = data.youngNominal[idxFinal];
+      const yRealFinal = data.youngReal[idxFinal];
+      const lNomFinal = data.lateNominal[idxFinal];
+      const lRealFinal = data.lateReal[idxFinal];
+
+      const differenceYoungVsLate = yNomFinal - lNomFinal;
+      const interestEarnedYoung = yNomFinal - 6000;
+      const interestEarnedLate = lNomFinal - 6000;
+
+      // Renderizar las 3 tarjetas de casos
+      const grid = document.getElementById('casesCardsGrid');
+      grid.innerHTML = `
+        <!-- CASO 1: EL AHORRADOR -->
+        <div class="rounded-2xl border border-rose-200 bg-rose-50/40 p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800">Caso 1 • Sin Inversión</span>
+              <span class="text-xs font-mono font-semibold text-slate-500">16 → 36 años</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-2.5">El Ahorrador en Casa</h3>
+            <p class="text-xs text-slate-600 mt-1">
+              Guarda <strong>$25/mes</strong> en efectivo durante <strong>20 años</strong> (0% interés). Aporta <strong>$6,000</strong> en total, pero la inflación (${casesState.i}%) erosiona su dinero.
+            </p>
+          </div>
+          <div class="bg-white rounded-xl p-3.5 border border-rose-100 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-500">Saldo Nominal (36 años):</span>
+              <span class="font-mono font-bold text-slate-800">${fmtCurrency(sNomFinal)}</span>
+            </div>
+            <div class="flex justify-between text-xs border-t border-slate-100 pt-2">
+              <span class="text-rose-700 font-semibold">Poder Adquisitivo Real:</span>
+              <span class="font-mono font-extrabold text-rose-600">${fmtCurrency(sRealFinal)}</span>
+            </div>
+            <div class="text-[11px] text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg text-center font-medium">
+              Pierde ${fmtCurrency(sNomFinal - sRealFinal)} en capacidad de compra
+            </div>
+          </div>
+        </div>
+
+        <!-- CASO 2: EL INVERSIONISTA JOVEN -->
+        <div class="rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 p-5 flex flex-col justify-between space-y-4 shadow-sm relative">
+          <div class="absolute -top-3 right-4 bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-0.5 rounded-full shadow">
+            Mayor Rendimiento
+          </div>
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800">Caso 2 • Empieza a los 16</span>
+              <span class="text-xs font-mono font-semibold text-emerald-700">t = 20 años</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-2.5">El Inversionista Joven</h3>
+            <p class="text-xs text-slate-600 mt-1">
+              Invierte solo <strong>$25/mes</strong> desde los 16 hasta los 36 años al <strong>${casesState.r}% anual</strong>. También aporta <strong>$6,000</strong> en total, pero aprovecha 20 años de exponente.
+            </p>
+          </div>
+          <div class="bg-white rounded-xl p-3.5 border border-emerald-200 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-500">Saldo Acumulado (36 años):</span>
+              <span class="font-mono font-extrabold text-emerald-600 text-sm">${fmtCurrency(yNomFinal)}</span>
+            </div>
+            <div class="flex justify-between text-xs border-t border-slate-100 pt-2">
+              <span class="text-indigo-700 font-semibold">Poder Adquisitivo Real:</span>
+              <span class="font-mono font-bold text-indigo-700">${fmtCurrency(yRealFinal)}</span>
+            </div>
+            <div class="text-[11px] text-emerald-800 bg-emerald-100/80 px-2.5 py-1 rounded-lg text-center font-semibold">
+              ¡+${fmtCurrency(interestEarnedYoung)} generados solo por intereses!
+            </div>
+          </div>
+        </div>
+
+        <!-- CASO 3: EL INVERSIONISTA TARDÍO -->
+        <div class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-800">Caso 3 • Empieza a los 26</span>
+              <span class="text-xs font-mono font-semibold text-indigo-700">t = 10 años</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-2.5">El Inversionista Tardío</h3>
+            <p class="text-xs text-slate-600 mt-1">
+              Espera 10 años y luego invierte el <strong>doble ($50/mes)</strong> de los 26 a los 36 años al <strong>${casesState.r}% anual</strong>. Aporta los mismos <strong>$6,000</strong>, pero con la mitad de tiempo.
+            </p>
+          </div>
+          <div class="bg-white rounded-xl p-3.5 border border-indigo-100 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-500">Saldo Acumulado (36 años):</span>
+              <span class="font-mono font-extrabold text-indigo-600 text-sm">${fmtCurrency(lNomFinal)}</span>
+            </div>
+            <div class="flex justify-between text-xs border-t border-slate-100 pt-2">
+              <span class="text-slate-600 font-semibold">Poder Adquisitivo Real:</span>
+              <span class="font-mono font-bold text-slate-700">${fmtCurrency(lRealFinal)}</span>
+            </div>
+            <div class="text-[11px] text-indigo-800 bg-indigo-100/80 px-2.5 py-1 rounded-lg text-center font-medium">
+              Intereses ganados: +${fmtCurrency(interestEarnedLate)}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Actualizar conclusión matemática
+      const conclusionBox = document.getElementById('mathConclusionBox');
+      conclusionBox.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              Demostración Matemática: ¿Por qué gana el Inversionista Joven?
+            </div>
+            <h4 class="text-xl sm:text-2xl font-extrabold text-white">
+              El exponente tiempo (<span class="font-mono text-emerald-400">t</span>) supera al doble de esfuerzo mensual
+            </h4>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Tanto el <strong>Inversionista Joven</strong> ($25/mes × 240 meses) como el <strong>Inversionista Tardío</strong> ($50/mes × 120 meses) aportan exactamente <strong class="text-white font-mono">$6,000.00</strong> de su propio dinero. Sin embargo, en la ecuación <span class="font-mono text-emerald-300 bg-white/10 px-1.5 py-0.5 rounded">A = PMT · [((1 + r/n)<sup>nt</sup> - 1) / (r/n)]</span>, el tiempo <span class="font-mono text-emerald-300">t</span> actúa como <strong>exponente</strong>, mientras que el aporte mensual <span class="font-mono text-indigo-300">PMT</span> es solo un factor lineal.
+            </p>
+            <p class="text-xs sm:text-sm text-indigo-200 leading-relaxed">
+              Al empezar a los 16 años (<span class="font-mono">t = 20</span> vs. <span class="font-mono">t = 10</span>), el joven acumula <strong class="text-emerald-300 font-mono">${fmtCurrency(differenceYoungVsLate)} más</strong> que quien empezó a los 26 años aportando el doble cada mes.
+            </p>
+          </div>
+
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-4 sm:p-5 shrink-0 lg:w-72 space-y-3">
+            <div class="text-xs uppercase tracking-wider text-indigo-300 font-bold">Ventaja de empezar a los 16</div>
+            <div class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400">
+              +${fmtCurrency(differenceYoungVsLate)}
+            </div>
+            <div class="text-xs text-slate-300 border-t border-white/10 pt-2.5">
+              Mismo capital aportado (<span class="font-mono">$6,000</span>), pero <strong class="text-white">10 años extra</strong> de capitalización compuesta.
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Actualizar gráfica de los 3 casos
+      const isNominal = casesState.viewMode === 'nominal';
+      const sSeries = isNominal ? data.saverNominal : data.saverReal;
+      const ySeries = isNominal ? data.youngNominal : data.youngReal;
+      const lSeries = isNominal ? data.lateNominal : data.lateReal;
+
+      const ctxCases = document.getElementById('chartCases').getContext('2d');
+      if (chartCasesInstance) {
+        chartCasesInstance.data.labels = data.ages;
+        chartCasesInstance.data.datasets[0].data = ySeries;
+        chartCasesInstance.data.datasets[1].data = lSeries;
+        chartCasesInstance.data.datasets[2].data = sSeries;
+        chartCasesInstance.update();
+      } else {
+        chartCasesInstance = new Chart(ctxCases, {
+          type: 'line',
+          data: {
+            labels: data.ages,
+            datasets: [
+              {
+                label: 'Inversionista Joven ($25/mes desde los 16)',
+                data: ySeries,
+                borderColor: '#059669',
+                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                borderWidth: 3,
+                pointRadius: 3,
+                pointHoverRadius: 6,
+                fill: true,
+                tension: 0.25
+              },
+              {
+                label: 'Inversionista Tardío ($50/mes desde los 26)',
+                data: lSeries,
+                borderColor: '#4f46e5',
+                backgroundColor: 'rgba(79, 70, 229, 0.10)',
+                borderWidth: 3,
+                pointRadius: 3,
+                pointHoverRadius: 6,
+                fill: true,
+                tension: 0.25
+              },
+              {
+                label: 'El Ahorrador ($25/mes sin interés)',
+                data: sSeries,
+                borderColor: '#e11d48',
+                backgroundColor: 'rgba(225, 29, 72, 0.06)',
+                borderWidth: 2.5,
+                borderDash: [5, 5],
+                pointRadius: 2.5,
+                pointHoverRadius: 5,
+                fill: false,
+                tension: 0.15
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 12, weight: '600' } }
+              },
+              tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.94)',
+                titleFont: { family: 'Inter', size: 13, weight: 'bold' },
+                bodyFont: { family: 'JetBrains Mono', size: 12 },
+                padding: 12,
+                cornerRadius: 10,
+                callbacks: {
+                  label: (ctx) => ` ${ctx.dataset.label}: ${fmtCurrency(ctx.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: 'Inter', size: 11 } }
+              },
+              y: {
+                beginAtZero: true,
+                grid: { color: '#f1f5f9' },
+                ticks: {
+                  font: { family: 'JetBrains Mono', size: 11 },
+                  callback: (val) => fmtCurrencyShort(val)
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function bindCasesControls() {
+      const inputR = document.getElementById('casesRateR');
+      const inputI = document.getElementById('casesRateI');
+
+      inputR.addEventListener('input', () => {
+        let val = parseFloat(inputR.value);
+        if (isNaN(val)) return;
+        if (val < 0) { val = 0; inputR.value = 0; }
+        if (val > 40) { val = 40; inputR.value = 40; showValidationNotice('Tasa máxima ajustada a 40%.'); }
+        casesState.r = val;
+        refreshCasesStudy();
+      });
+
+      inputI.addEventListener('input', () => {
+        let val = parseFloat(inputI.value);
+        if (isNaN(val)) return;
+        if (val < 0) { val = 0; inputI.value = 0; }
+        if (val > 40) { val = 40; inputI.value = 40; showValidationNotice('Inflación máxima ajustada a 40%.'); }
+        casesState.i = val;
+        refreshCasesStudy();
+      });
+
+      document.getElementById('btnResetCases').addEventListener('click', () => {
+        casesState.r = 8.0;
+        casesState.i = 3.5;
+        inputR.value = 8.0;
+        inputI.value = 3.5;
+        refreshCasesStudy();
+      });
+
+      const btnNom = document.getElementById('btnCasesNominal');
+      const btnReal = document.getElementById('btnCasesReal');
+
+      btnNom.addEventListener('click', () => {
+        casesState.viewMode = 'nominal';
+        btnNom.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition';
+        btnReal.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        refreshCasesStudy();
+      });
+
+      btnReal.addEventListener('click', () => {
+        casesState.viewMode = 'real';
+        btnReal.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition';
+        btnNom.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        refreshCasesStudy();
+      });
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN POR PESTAÑAS
+    // =========================================================================
+    function bindNavigationTabs() {
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabContents = document.querySelectorAll('.tab-content');
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+
+          tabButtons.forEach(b => {
+            if (b.dataset.tab === target) {
+              b.className = 'tab-btn active-tab flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-indigo-600 text-white shadow-sm';
+            } else {
+              b.className = 'tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-white/10 text-slate-200 hover:bg-white/20';
+            }
+          });
+
+          tabContents.forEach(section => {
+            if (section.id === `tab-${target}`) {
+              section.classList.remove('hidden');
+            } else {
+              section.classList.add('hidden');
+            }
+          });
+
+          // Redimensionar gráficas si estaban ocultas
+          if (target === 'simulador') {
+            if (chartNominalInstance) chartNominalInstance.resize();
+            if (chartRealInstance) chartRealInstance.resize();
+          } else if (target === 'casos') {
+            refreshCasesStudy();
+            if (chartCasesInstance) chartCasesInstance.resize();
+          }
+        });
+      });
+    }
+
+    // Inicialización al cargar el documento
+    window.addEventListener('DOMContentLoaded', () => {
+      bindNavigationTabs();
+      bindSimulatorInputs();
+      bindCasesControls();
+      refreshSimulator();
+      refreshCasesStudy();
+    });
+  </script>
+</body>
+</html>
